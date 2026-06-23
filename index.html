@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scribe - Te Mātaiaho Writing Coach</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter & Playfair Display for editorial feel) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom Scrollbar for elegant panels */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Markdown rendering styles */
+        .markdown-body p { margin-bottom: 0.75rem; line-height: 1.6; }
+        .markdown-body ul { list-style-type: disc; margin-left: 1.25rem; margin-bottom: 0.75rem; }
+        .markdown-body ol { list-style-type: decimal; margin-left: 1.25rem; margin-bottom: 0.75rem; }
+        .markdown-body strong { font-weight: 600; color: #064e3b; }
+        .markdown-body blockquote { border-left: 4px solid #059669; padding-left: 1rem; font-style: italic; margin: 1rem 0; color: #475569; }
+    </style>
+</head>
+<body class="bg-stone-50 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Navigation Header -->
+    <header class="bg-white border-b border-emerald-100 sticky top-0 z-50 px-6 py-4 flex items-center justify-between shadow-sm">
+        <div class="flex items-center space-x-3">
+            <div class="bg-emerald-700 text-white p-2.5 rounded-xl shadow-md shadow-emerald-700/20 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-emerald-950 flex items-center gap-2">
+                    Scribe <span class="bg-emerald-100 text-emerald-900 text-xs px-2.5 py-0.5 rounded-full font-semibold">NZC Te Mātaiaho Guide</span>
+                </h1>
+                <p class="text-xs text-emerald-800/80">Support for ākonga and kaiako aligning with the English Learning Area progressions</p>
+            </div>
+        </div>
+
+        <!-- Coach Profile Config Indicator -->
+        <div class="flex items-center space-x-4">
+            <button onclick="toggleConfigModal()" class="flex items-center space-x-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-3.5 py-2 rounded-xl transition duration-200 text-sm font-medium border border-emerald-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                <span>NZC Level: <span id="header-profile-badge" class="font-bold text-emerald-800">Phase 3 (Y7–8)</span></span>
+            </button>
+            <div id="connection-status" class="hidden md:flex items-center space-x-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full text-xs font-semibold border border-emerald-100">
+                <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Kaiako Ready</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
+        
+        <!-- Left Column: The Workspace (Writing Desk) (7 Cols) -->
+        <section class="lg:col-span-7 flex flex-col bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden h-[calc(100vh-140px)] min-h-[550px]">
+            <!-- Workspace Tabs -->
+            <div class="bg-stone-50 border-b border-stone-200 px-4 py-3 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex space-x-1 bg-stone-200/60 p-1 rounded-lg">
+                    <button id="tab-draft" onclick="switchWorkspaceTab('draft')" class="px-4 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 bg-white text-emerald-950 shadow-sm">
+                        Tuhituhi (Draft)
+                    </button>
+                    <button id="tab-prompts" onclick="switchWorkspaceTab('prompts')" class="px-4 py-1.5 rounded-md text-xs font-medium transition-all duration-200 text-stone-600 hover:text-stone-900">
+                        Awheawhe (Skill Labs)
+                    </button>
+                </div>
+                <!-- Interactive Word Counter -->
+                <div class="text-xs text-stone-500 flex items-center space-x-3 font-medium">
+                    <span id="word-count">0 kupu (words)</span>
+                    <span class="text-stone-300">|</span>
+                    <span id="character-count">0 characters</span>
+                </div>
+            </div>
+
+            <!-- TAB 1: Writing Draft Area -->
+            <div id="panel-draft" class="flex-1 flex flex-col p-4 md:p-6 overflow-hidden">
+                <!-- Metadata Controls -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1">Momo Tuhituhi (Genre)</label>
+                        <select id="writing-genre" class="w-full bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg py-1.5 px-2.5 text-xs font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none transition">
+                            <option value="Narrative / Creative Story" selected>Pūrākau (Creative Story)</option>
+                            <option value="Persuasive Essay / Argument">Whakahau (Persuasive/Argument)</option>
+                            <option value="Expository / Informational Report">Kupu Whakamārama (Expository/Report)</option>
+                            <option value="Poetry / Descriptive Writing">Kupu Whakaahua (Poetry/Descriptive)</option>
+                            <option value="Reflective Essay">Whakaaroaro (Reflective Essay)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1">Audience & Tone</label>
+                        <select id="writing-tone" class="w-full bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg py-1.5 px-2.5 text-xs font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none transition">
+                            <option value="Imaginative, Rich & Descriptive" selected>Rich & Descriptive</option>
+                            <option value="Formal Academic & Objective">Formal Academic</option>
+                            <option value="Compelling, Bold & Rhetorical">Compelling & Bold</option>
+                            <option value="Clear, Explanatory & Direct">Clear & Explanatory</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="block text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1">Ako / Coaching Mode</label>
+                        <select id="coach-pedagogy" class="w-full bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg py-1.5 px-2.5 text-xs font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none transition">
+                            <option value="Manaakitanga / Caring & Supportive Guide" selected>Manaakitanga (Supportive)</option>
+                            <option value="Rigorous Kaiwhakatika / Detailed Editor">Kaiwhakatika (Rigorous Editor)</option>
+                            <option value="Socratic Tuakana-Teina / Questioning Mentor">Tuakana-Teina (Socratic)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Main Text Editor -->
+                <div class="flex-1 relative flex flex-col border border-stone-200 rounded-xl focus-within:ring-2 focus-within:ring-emerald-600 focus-within:border-transparent overflow-hidden">
+                    <textarea id="draft-textarea" 
+                        class="flex-1 w-full p-4 md:p-5 serif-font text-base md:text-lg leading-relaxed text-stone-950 placeholder-stone-400 focus:outline-none resize-none bg-stone-50/20 overflow-y-auto"
+                        placeholder="Tuhia tō kōrero - Write your draft here... Or copy-paste your ongoing school work. When you're ready, click 'Analyze against NZC Rubrics' for an expert alignment assessment."
+                        oninput="updateMetrics()"></textarea>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="mt-4 flex items-center justify-between gap-3">
+                    <button onclick="clearDraft()" class="text-xs text-stone-500 hover:text-rose-600 font-medium transition flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        </svg>
+                        Clear Workspace
+                    </button>
+                    
+                    <button onclick="triggerCritique()" class="bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-xs md:text-sm font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-emerald-700/20 flex items-center gap-2 transition duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Analyze against NZC Rubrics
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: Skill Labs Panel -->
+            <div id="panel-prompts" class="hidden flex-1 p-6 overflow-y-auto">
+                <div class="mb-6">
+                    <h3 class="text-base font-bold text-emerald-950 mb-1">Awheawhe Tuhituhi (Writing Skill Labs)</h3>
+                    <p class="text-xs text-stone-500">Sharpen specific mechanical objectives aligned with your phase of the New Zealand Curriculum English sequences. Select an exercise to practice, then request Scribe's evaluation.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Challenge Card 1 -->
+                    <div onclick="loadChallenge('marae')" class="border border-stone-200 hover:border-emerald-300 hover:bg-emerald-50/20 p-4 rounded-xl cursor-pointer transition group">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Phase 2–3: Descriptive</span>
+                            <span class="text-emerald-700 opacity-0 group-hover:opacity-100 transition text-xs font-semibold">Load Lab &rarr;</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-stone-800 group-hover:text-emerald-950">The Marae Kitchen</h4>
+                        <p class="text-xs text-stone-500 mt-1">Describe a busy marae kitchen preparing a hāngī or feast. Use smell, touch, and temperature; do not use the keywords "loud", "crowd", "smell", or "food".</p>
+                    </div>
+
+                    <!-- Challenge Card 2 -->
+                    <div onclick="loadChallenge('waka')" class="border border-stone-200 hover:border-emerald-300 hover:bg-emerald-50/20 p-4 rounded-xl cursor-pointer transition group">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Phase 1–2: Syntax & Flow</span>
+                            <span class="text-emerald-700 opacity-0 group-hover:opacity-100 transition text-xs font-semibold">Load Lab &rarr;</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-stone-800 group-hover:text-emerald-950">Waka on the Waitematā</h4>
+                        <p class="text-xs text-stone-500 mt-1">Rewrite this wordy, passive sentence to bring active agency and movement: <em>"The blue waka was paddled down the Waitematā Harbour by the strong team as spray was thrown up by the waves."</em></p>
+                    </div>
+
+                    <!-- Challenge Card 3 -->
+                    <div onclick="loadChallenge('legend')" class="border border-stone-200 hover:border-emerald-300 hover:bg-emerald-50/20 p-4 rounded-xl cursor-pointer transition group">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Phase 3–4: Creative Hooks</span>
+                            <span class="text-emerald-700 opacity-0 group-hover:opacity-100 transition text-xs font-semibold">Load Lab &rarr;</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-stone-800 group-hover:text-emerald-950">The Maui Retelling Hook</h4>
+                        <p class="text-xs text-stone-500 mt-1">Write the opening line for a thriller reimagining the jawbone of Maui. Engage the audience by creating instant questions and dramatic suspension.</p>
+                    </div>
+
+                    <!-- Challenge Card 4 -->
+                    <div onclick="loadChallenge('kaitiakitanga')" class="border border-stone-200 hover:border-emerald-300 hover:bg-emerald-50/20 p-4 rounded-xl cursor-pointer transition group">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-sky-100 text-sky-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Phase 4–5: Argumentation</span>
+                            <span class="text-emerald-700 opacity-0 group-hover:opacity-100 transition text-xs font-semibold">Load Lab &rarr;</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-stone-800 group-hover:text-emerald-950">Kaitiakitanga Environmental Defense</h4>
+                        <p class="text-xs text-stone-500 mt-1">Defend local marine reserves in Aotearoa. Address opposing economic or local fisher concerns directly while using precise, persuasive, and legalistic language.</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 bg-stone-50 border border-stone-200 p-4 rounded-xl">
+                    <h4 class="font-semibold text-xs text-stone-700 uppercase tracking-wider mb-2">NZC Alignment Instructions</h4>
+                    <p class="text-xs text-stone-600 leading-relaxed">Choose an awheawhe exercise above. Once loaded into your Workspace, develop your paragraphs. Your mentor, Scribe, will grade your work precisely against the required structural standards for your designated curriculum phase.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Scribe Mentorship Hub (5 Cols) -->
+        <section class="lg:col-span-5 flex flex-col bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden h-[calc(100vh-140px)] min-h-[550px]">
+            <!-- Panel Navigation -->
+            <div class="bg-stone-50 border-b border-stone-200 px-3 py-3 flex space-x-1">
+                <button id="coach-tab-chat" onclick="switchCoachTab('chat')" class="flex-1 text-center py-1.5 rounded-md text-xs font-semibold transition bg-white text-stone-800 shadow-sm border border-stone-200/50">
+                    Kōrero Q&A (Socratic Chat)
+                </button>
+                <button id="coach-tab-analysis" onclick="switchCoachTab('analysis')" class="flex-1 text-center py-1.5 rounded-md text-xs font-medium transition text-stone-600 hover:text-stone-900">
+                    Aromatawai (NZC Assessment)
+                </button>
+            </div>
+
+            <!-- TAB 1: Chat Mentor Panel -->
+            <div id="panel-coach-chat" class="flex-1 flex flex-col overflow-hidden bg-stone-50/50">
+                <!-- Chat Log -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                    <!-- Coach Greeting -->
+                    <div class="flex items-start space-x-3 max-w-[85%]">
+                        <div class="bg-emerald-700 text-white p-1.5 rounded-lg flex-shrink-0 text-xs font-bold font-mono">
+                            SC
+                        </div>
+                        <div class="bg-white border border-emerald-100 rounded-2xl px-4 py-3 shadow-sm text-sm text-stone-800 leading-relaxed">
+                            <p class="font-bold text-emerald-900 text-xs mb-1">Kaiako Scribe</p>
+                            Māioriori mai! Welcome. I am your bicultural English curriculum mentor. I follow a <strong>Tuakana-Teina</strong> approach: I'm here to support, ask guiding questions, and help you unlock your own expressive potential.
+                            <br><br>
+                            Whether you need to build cohesive paragraphs, master complex syntax, or explore how authors shape meaning, ask below.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suggested Starters -->
+                <div class="px-4 py-2 flex flex-wrap gap-1.5 border-t border-stone-100 bg-white">
+                    <button onclick="askPreset('Can you help me brainstorm local imagery or Māori metaphors for my creative piece?')" class="text-[11px] bg-stone-100 hover:bg-emerald-50 hover:text-emerald-900 text-stone-600 px-2.5 py-1 rounded-full transition font-medium">
+                        🌿 Imagery & Metaphors
+                    </button>
+                    <button onclick="askPreset('Explain the differences between compound and complex sentences in the NZC framework.')" class="text-[11px] bg-stone-100 hover:bg-emerald-50 hover:text-emerald-900 text-stone-600 px-2.5 py-1 rounded-full transition font-medium">
+                        ⛓️ Sentence Structures
+                    </button>
+                    <button onclick="askPreset('Check my current draft for cohesive links and text transitions.')" class="text-[11px] bg-stone-100 hover:bg-emerald-50 hover:text-emerald-900 text-stone-600 px-2.5 py-1 rounded-full transition font-medium">
+                        🌊 Check Transitions
+                    </button>
+                </div>
+
+                <!-- Input Area -->
+                <div class="p-3 bg-white border-t border-stone-200 flex items-center space-x-2">
+                    <input id="chat-input" type="text" 
+                        onkeydown="if(event.key === 'Enter') sendChatMessage()"
+                        class="flex-1 bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none focus:bg-white transition"
+                        placeholder="Ask a question about your draft or NZC expectations...">
+                    <button id="send-chat-btn" onclick="sendChatMessage()" class="bg-emerald-700 hover:bg-emerald-800 text-white p-2 rounded-xl transition shadow-md shadow-emerald-700/20 active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 text-emerald-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: Assessment Panel -->
+            <div id="panel-coach-analysis" class="hidden flex-1 overflow-y-auto p-5 bg-white space-y-6">
+                <!-- Placeholder / Call to Action -->
+                <div id="analysis-placeholder" class="py-12 text-center">
+                    <div class="text-stone-300 mb-3 flex justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-14 w-14 text-stone-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-stone-800 text-sm">Awaiting Draft for NZC Marking</h3>
+                    <p class="text-xs text-stone-500 max-w-xs mx-auto mt-1">Write in the Tuhituhi workspace or copy-paste text, then run the critique engine to map your progressions directly to MoE descriptors.</p>
+                </div>
+
+                <!-- Full Report View (Hidden by default) -->
+                <div id="analysis-report" class="hidden space-y-6">
+                    <!-- Progress Descriptor Overview -->
+                    <div class="bg-emerald-50/50 rounded-xl p-4 border border-emerald-100">
+                        <h4 class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider mb-3">Te Mātaiaho Progression Framework</h4>
+                        
+                        <div class="space-y-4">
+                            <!-- Metric 1 -->
+                            <div>
+                                <div class="flex items-center justify-between text-xs font-semibold text-stone-700 mb-1">
+                                    <span>Syntax & Sentence Variety (Mātau Reo)</span>
+                                    <span id="score-syntax" class="text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded">--</span>
+                                </div>
+                                <div class="relative w-full bg-stone-200 rounded-full h-2 overflow-hidden">
+                                    <div id="bar-syntax" class="h-full bg-emerald-600 transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <p id="exp-syntax" class="text-[10px] text-stone-500 mt-1 italic"></p>
+                            </div>
+                            <!-- Metric 2 -->
+                            <div>
+                                <div class="flex items-center justify-between text-xs font-semibold text-stone-700 mb-1">
+                                    <span>Vocabulary & Morphology (Hanga Kupu)</span>
+                                    <span id="score-vocabulary" class="text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded">--</span>
+                                </div>
+                                <div class="relative w-full bg-stone-200 rounded-full h-2 overflow-hidden">
+                                    <div id="bar-vocabulary" class="h-full bg-emerald-600 transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <p id="exp-vocabulary" class="text-[10px] text-stone-500 mt-1 italic"></p>
+                            </div>
+                            <!-- Metric 3 -->
+                            <div>
+                                <div class="flex items-center justify-between text-xs font-semibold text-stone-700 mb-1">
+                                    <span>Text Structure & Paragraphs (Tāhuhu o te Text)</span>
+                                    <span id="score-structure" class="text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded">--</span>
+                                </div>
+                                <div class="relative w-full bg-stone-200 rounded-full h-2 overflow-hidden">
+                                    <div id="bar-structure" class="h-full bg-emerald-600 transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <p id="exp-structure" class="text-[10px] text-stone-500 mt-1 italic"></p>
+                            </div>
+                            <!-- Metric 4 -->
+                            <div>
+                                <div class="flex items-center justify-between text-xs font-semibold text-stone-700 mb-1">
+                                    <span>Audience & Purpose (Mahi tahi)</span>
+                                    <span id="score-audience" class="text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded">--</span>
+                                </div>
+                                <div class="relative w-full bg-stone-200 rounded-full h-2 overflow-hidden">
+                                    <div id="bar-audience" class="h-full bg-emerald-600 transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <p id="exp-audience" class="text-[10px] text-stone-500 mt-1 italic"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Praise & Polish Breakdown -->
+                    <div class="space-y-4">
+                        <div class="bg-emerald-50 border border-emerald-150 p-4 rounded-xl">
+                            <h5 class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                <span class="text-sm">🌟</span> Manaakitanga (Supportive Praise)
+                            </h5>
+                            <ul id="praise-list" class="text-xs text-emerald-950 space-y-1.5 list-disc pl-4 leading-relaxed">
+                                <!-- Dynamic Praise -->
+                            </ul>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-100 p-4 rounded-xl">
+                            <h5 class="text-xs font-bold text-amber-900 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                <span class="text-sm">🛠️</span> Kaiwhakatika Suggestions (Areas for Polish)
+                            </h5>
+                            <div id="polish-list" class="space-y-3.5">
+                                <!-- Dynamic Polishes -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Next Action Items -->
+                    <div class="border-t border-stone-100 pt-4">
+                        <h4 class="text-xs font-bold text-stone-500 uppercase tracking-wide mb-2">Recommended Learning Sequences (Next Steps)</h4>
+                        <ol id="next-actions" class="text-xs text-stone-600 list-decimal pl-4 space-y-1">
+                            <!-- Dynamic next steps -->
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Profile & Configuration Modal -->
+    <div id="config-modal" class="hidden fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-xl max-w-lg w-full overflow-hidden animate-in fade-in duration-200">
+            <div class="p-5 border-b border-stone-100 bg-stone-50">
+                <h3 class="font-bold text-stone-800 text-lg flex items-center gap-1.5">
+                    ⚙️ Scribe - Te Mātaiaho Settings
+                </h3>
+                <p class="text-xs text-stone-500 mt-1">Configure your alignment against the New Zealand Curriculum guidelines to focus the feedback rules.</p>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <!-- Setting 1: NZC Progress Phases -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1.5">Curriculum Progression Phase</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" onclick="setProfileLevel('Phase 1 (Years 0–3)')" class="config-level-btn px-3 py-2 text-left text-xs border border-stone-200 rounded-lg hover:bg-stone-50 transition" data-level="Phase 1 (Years 0–3)">
+                            <div class="font-bold">Phase 1 (Years 0–3)</div>
+                            <div class="text-[10px] text-stone-500">Structured synthetic phonics & foundational print conventions.</div>
+                        </button>
+                        <button type="button" onclick="setProfileLevel('Phase 2 (Years 4–6)')" class="config-level-btn px-3 py-2 text-left text-xs border border-stone-200 rounded-lg hover:bg-stone-50 transition" data-level="Phase 2 (Years 4–6)">
+                            <div class="font-bold">Phase 2 (Years 4–6)</div>
+                            <div class="text-[10px] text-stone-500">Morpheme morphology, paragraph structures, varied grammar.</div>
+                        </button>
+                        <button type="button" onclick="setProfileLevel('Phase 3 (Years 7–8)')" class="config-level-btn px-3 py-2 text-left text-xs border border-emerald-600 bg-emerald-50 text-emerald-950 rounded-lg transition" data-level="Phase 3 (Years 7–8)">
+                            <div class="font-bold">Phase 3 (Years 7–8)</div>
+                            <div class="text-[10px] text-stone-500">Syntax patterns, compounding connections, rhetorical imagery.</div>
+                        </button>
+                        <button type="button" onclick="setProfileLevel('Phase 4 (Years 9–10)')" class="config-level-btn px-3 py-2 text-left text-xs border border-stone-200 rounded-lg hover:bg-stone-50 transition" data-level="Phase 4 (Years 9–10)">
+                            <div class="font-bold">Phase 4 (Years 9–10)</div>
+                            <div class="text-[10px] text-stone-500">Sophisticated structures, opposing perspectives, citations.</div>
+                        </button>
+                        <button type="button" onclick="setProfileLevel('Phase 5 (Years 11–13)')" class="config-level-btn px-3 py-2 text-left text-xs border border-stone-200 rounded-lg hover:bg-stone-50 transition" data-level="Phase 5 (Years 11–13)">
+                            <div class="font-bold">Phase 5 (Years 11–13)</div>
+                            <div class="text-[10px] text-stone-500">NCEA pathways, highly critical analysis, sophisticated flow.</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Setting 2: Student Custom Goals -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">What is your current writing goal or focus context?</label>
+                    <input id="config-custom-goal" type="text" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none focus:bg-white transition" placeholder="e.g. Preparing for NCEA level assessments, writing a local essay..." value="Developing precise bicultural narratives and structuring my paragraphs.">
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-stone-100 bg-stone-50 flex justify-end">
+                <button onclick="toggleConfigModal()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition duration-150">
+                    Apply Ako Progression Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW Elegant Custom Clear Confirmation Modal (No alert/confirm used) -->
+    <div id="clear-confirm-modal" class="hidden fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-xl max-w-sm w-full overflow-hidden p-6 animate-in fade-in duration-200">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-rose-50 text-rose-600 mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </div>
+                <h3 class="text-base font-bold text-stone-900 mb-1">Horoia te Workspace?</h3>
+                <p class="text-xs text-stone-500 mb-6">Are you sure you want to clear your writing? Your current draft text will be deleted permanently.</p>
+            </div>
+            <div class="flex space-x-3">
+                <button onclick="closeClearModal()" class="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold py-2.5 rounded-xl transition duration-150">
+                    Cancel
+                </button>
+                <button onclick="executeClearDraft()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold py-2.5 rounded-xl transition duration-150">
+                    Clear Text
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Toast for notifications -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-stone-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg border border-stone-700 z-[1000] flex items-center space-x-2 transition-all duration-300 transform translate-y-20 opacity-0">
+        <span id="toast-icon">✨</span>
+        <span id="toast-message">Draft loaded!</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        let studentProfile = "Phase 3 (Years 7–8)";
+        let customGoal = "Developing precise bicultural narratives and structuring my paragraphs.";
+        let chatHistory = [];
+        
+        // Dictionary matching the MoE Levels to percentages for UI display
+        const moeDescriptorPercentages = {
+            "Emerging": 20,
+            "Developing": 45,
+            "Consolidating": 65,
+            "Proficient": 85,
+            "Exceeding": 100
+        };
+
+        // Standard localized Kiwi challenges
+        const challenges = {
+            marae: {
+                genre: "Poetry / Descriptive Writing",
+                tone: "Imaginative, Rich & Descriptive",
+                text: "The iron door of the kitchen swings open as a cloud of warm, earthy steam rolls out from the back yard where the timber planks have just been lifted off the earth. Inside, the rhythmic thump of heavy wooden knives meeting massive tables signals the preparation of cabbage and potatoes. Great metal trays rattle with heat. Steam rises, wrapping around the laughter of the aunties. The clean smell of watercress under cold tap water cuts through the rich, heavy drift of roasted elements rising from the freshly uncovered pit..."
+            },
+            waka: {
+                genre: "Narrative / Creative Story",
+                tone: "Clear, Explanatory & Direct",
+                text: "The blue waka was paddled down the Waitematā Harbour by the strong team as spray was thrown up by the waves."
+            },
+            legend: {
+                genre: "Narrative / Creative Story",
+                tone: "Imaginative, Rich & Descriptive",
+                text: "The bone was not cold; in fact, as Tāne held it against his palm, it hummed like a direct telephone wire back to the dawn of the volcanoes."
+            },
+            kaitiakitanga: {
+                genre: "Persuasive Essay / Argument",
+                tone: "Formal Academic & Objective",
+                text: "Protecting local marine lanes must remain a non-negotiable priority under local stewardship. Opponents argue that zoning laws restrict recreational catch limits, but the overarching duty of kaitiakitanga demands we protect our resources to ensure replenishment for generations to come."
+            }
+        };
+
+        window.onload = function() {
+            document.getElementById('header-profile-badge').innerText = studentProfile;
+            updateMetrics();
+        };
+
+        function showToast(message, icon = "✨") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            document.getElementById('toast-icon').innerText = icon;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // Tab Switching for left workspace
+        function switchWorkspaceTab(tab) {
+            const draftBtn = document.getElementById('tab-draft');
+            const promptsBtn = document.getElementById('tab-prompts');
+            const draftPanel = document.getElementById('panel-draft');
+            const promptsPanel = document.getElementById('panel-prompts');
+
+            if(tab === 'draft') {
+                draftBtn.className = "px-4 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 bg-white text-emerald-950 shadow-sm";
+                promptsBtn.className = "px-4 py-1.5 rounded-md text-xs font-medium transition-all duration-200 text-stone-600 hover:text-stone-900";
+                
+                draftPanel.classList.remove('hidden');
+                promptsPanel.classList.add('hidden');
+            } else {
+                promptsBtn.className = "px-4 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 bg-white text-emerald-950 shadow-sm";
+                draftBtn.className = "px-4 py-1.5 rounded-md text-xs font-medium transition-all duration-200 text-stone-600 hover:text-stone-900";
+                
+                promptsPanel.classList.remove('hidden');
+                draftPanel.classList.add('hidden');
+            }
+        }
+
+        // Tab Switching for coach mentor panel
+        function switchCoachTab(tab) {
+            const chatBtn = document.getElementById('coach-tab-chat');
+            const analysisBtn = document.getElementById('coach-tab-analysis');
+            const chatPanel = document.getElementById('panel-coach-chat');
+            const analysisPanel = document.getElementById('panel-coach-analysis');
+
+            if(tab === 'chat') {
+                chatBtn.className = "flex-1 text-center py-1.5 rounded-md text-xs font-semibold transition bg-white text-stone-800 shadow-sm border border-stone-200/50";
+                analysisBtn.className = "flex-1 text-center py-1.5 rounded-md text-xs font-medium transition text-stone-600 hover:text-stone-900";
+                
+                chatPanel.classList.remove('hidden');
+                analysisPanel.classList.add('hidden');
+            } else {
+                analysisBtn.className = "flex-1 text-center py-1.5 rounded-md text-xs font-semibold transition bg-white text-stone-800 shadow-sm border border-stone-200/50";
+                chatBtn.className = "flex-1 text-center py-1.5 rounded-md text-xs font-medium transition text-stone-600 hover:text-stone-900";
+                
+                analysisPanel.classList.remove('hidden');
+                chatPanel.classList.add('hidden');
+            }
+        }
+
+        // Profile Configuration Toggles
+        function toggleConfigModal() {
+            const modal = document.getElementById('config-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function setProfileLevel(level) {
+            studentProfile = level;
+            document.getElementById('header-profile-badge').innerText = level;
+            
+            const buttons = document.querySelectorAll('.config-level-btn');
+            buttons.forEach(btn => {
+                const currentLevel = btn.getAttribute('data-level');
+                if(currentLevel === level) {
+                    btn.className = "config-level-btn px-3 py-2 text-left text-xs border border-emerald-600 bg-emerald-50 text-emerald-950 rounded-lg transition";
+                } else {
+                    btn.className = "config-level-btn px-3 py-2 text-left text-xs border border-stone-200 rounded-lg hover:bg-stone-50 transition text-stone-700";
+                }
+            });
+            
+            showToast(`Ako profile updated to ${level}! Scribe will grade accordingly.`, "⚙️");
+        }
+
+        function updateMetrics() {
+            const text = document.getElementById('draft-textarea').value.trim();
+            const wordCount = text === "" ? 0 : text.split(/\s+/).length;
+            const charCount = text.length;
+
+            document.getElementById('word-count').innerText = `${wordCount} kupu (words)`;
+            document.getElementById('character-count').innerText = `${charCount} characters`;
+        }
+
+        function clearDraft() {
+            const clearModal = document.getElementById('clear-confirm-modal');
+            clearModal.classList.remove('hidden');
+            clearModal.classList.add('flex');
+        }
+
+        function closeClearModal() {
+            const clearModal = document.getElementById('clear-confirm-modal');
+            clearModal.classList.add('hidden');
+            clearModal.classList.remove('flex');
+        }
+
+        function executeClearDraft() {
+            document.getElementById('draft-textarea').value = "";
+            updateMetrics();
+            closeClearModal();
+            showToast("Workspace cleared", "🧹");
+        }
+
+        function loadChallenge(key) {
+            const selectedChallenge = challenges[key];
+            if(selectedChallenge) {
+                document.getElementById('draft-textarea').value = selectedChallenge.text;
+                document.getElementById('writing-genre').value = selectedChallenge.genre;
+                document.getElementById('writing-tone').value = selectedChallenge.tone;
+                updateMetrics();
+                switchWorkspaceTab('draft');
+                showToast(`Skill Lab loaded into Tuhituhi workspace!`, "🌿");
+            }
+        }
+
+        async function callGemini(payload) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            let maxRetries = 3;
+            let delay = 1000;
+            for(let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                    if (response.status === 429) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw new Error(`API returned error code: ${response.status}`);
+                } catch(err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        function appendChatMessage(role, text) {
+            const chatLog = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex items-start space-x-3 max-w-[85%] ${role === 'user' ? 'ml-auto justify-end' : ''}`;
+            
+            const initials = role === 'user' ? 'ĀK' : 'KA';
+            const colorClass = role === 'user' ? 'bg-stone-700' : 'bg-emerald-700';
+            const bubbleClass = role === 'user' ? 'bg-stone-800 text-white border-transparent' : 'bg-white border-stone-200 text-stone-700';
+            const author = role === 'user' ? 'Ākonga (You)' : 'Kaiako Scribe';
+            const authorColor = role === 'user' ? 'text-stone-300' : 'text-emerald-950';
+
+            const safeText = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            wrapper.innerHTML = `
+                ${role !== 'user' ? `<div class="${colorClass} text-white p-1.5 rounded-lg flex-shrink-0 text-xs font-bold font-mono">${initials}</div>` : ''}
+                <div class="${bubbleClass} border rounded-2xl px-4 py-3 shadow-sm text-xs md:text-sm leading-relaxed markdown-body">
+                    <p class="font-bold ${authorColor} text-[10px] mb-1 tracking-wider">${author}</p>
+                    ${safeText}
+                </div>
+                ${role === 'user' ? `<div class="${colorClass} text-white p-1.5 rounded-lg flex-shrink-0 text-xs font-bold font-mono">${initials}</div>` : ''}
+            `;
+            chatLog.appendChild(wrapper);
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        async function sendChatMessage(customText = null) {
+            const inputField = document.getElementById('chat-input');
+            const messageText = customText ? customText : inputField.value.trim();
+            if (!messageText) return;
+
+            appendChatMessage('user', messageText);
+            if (!customText) inputField.value = "";
+
+            const thinkingEl = document.createElement('div');
+            thinkingEl.id = 'coach-thinking';
+            thinkingEl.className = "flex items-center space-x-2 text-xs text-stone-400 p-2 italic";
+            thinkingEl.innerHTML = `
+                <span class="animate-bounce">🌿</span> 
+                <span>Scribe is formulating reciprocal guidance...</span>
+            `;
+            document.getElementById('chat-messages').appendChild(thinkingEl);
+            document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+
+            const currentDraft = document.getElementById('draft-textarea').value;
+            const currentGenre = document.getElementById('writing-genre').value;
+            const currentTone = document.getElementById('writing-tone').value;
+            const coachStrategy = document.getElementById('coach-pedagogy').value;
+
+            const systemPrompt = `You are "Scribe", an expert kaiako (teacher/mentor) teaching under the new New Zealand Curriculum (NZC / Te Mātaiaho).
+Your student is an ākonga currently working within: ${studentProfile}. Their learning focus is: "${customGoal}".
+The active workspace genre is "${currentGenre}" using a "${currentTone}" style register.
+Your mentorship strategy is: "${coachStrategy}".
+
+CRITICAL INSTRUCTIONS:
+1. Always weave standard New Zealand / te ao Māori perspectives (Ako, manaakitanga, tuakana-teina) into your pedagogical tone.
+2. Under the Te Mātaiaho curriculum, emphasize the "science of learning" — provide explicit, systematic advice on syntax patterns, vocabulary building (morphology/roots), cohesive paragraph linkages, and purposeful audience connection.
+3. Encourage bicultural writing where appropriate, such as using kupu Māori correctly (e.g. kōrero, waka, kaitiakitanga).
+4. Do not perform the rewriting on behalf of the student. Offer short, scaffolded examples, asking them reflective questions to edit it themselves.
+5. Refer to the student's current workspace text if relevant:
+--- START ACTIVE DRAFT ---
+${currentDraft || '[Workspace draft is currently empty]'}
+--- END ACTIVE DRAFT ---`;
+
+            chatHistory.push({ role: "user", parts: [{ text: messageText }] });
+            if (chatHistory.length > 8) {
+                chatHistory.shift();
+            }
+
+            try {
+                const payload = {
+                    contents: chatHistory,
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    }
+                };
+
+                const result = await callGemini(payload);
+                const thinkingNode = document.getElementById('coach-thinking');
+                if (thinkingNode) thinkingNode.remove();
+
+                const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (responseText) {
+                    appendChatMessage('model', responseText);
+                    chatHistory.push({ role: "model", parts: [{ text: responseText }] });
+                } else {
+                    appendChatMessage('model', "Apologies, my thought got lost in the wind! Please ask your question once more.");
+                }
+            } catch(e) {
+                console.error("Gemini connection error", e);
+                const thinkingNode = document.getElementById('coach-thinking');
+                if (thinkingNode) thinkingNode.remove();
+                appendChatMessage('model', "I had difficulty establishing a connection to my NZC assessment tools. Please check your connection and retry.");
+            }
+        }
+
+        function askPreset(promptText) {
+            switchCoachTab('chat');
+            sendChatMessage(promptText);
+        }
+
+        // Critique Generation Logic
+        async function triggerCritique() {
+            const draftText = document.getElementById('draft-textarea').value.trim();
+            if(!draftText) {
+                showToast("Tuhia tō kōrero! Please write or paste some text first.", "⚠️");
+                return;
+            }
+
+            switchCoachTab('analysis');
+
+            const placeholder = document.getElementById('analysis-placeholder');
+            const report = document.getElementById('analysis-report');
+            placeholder.classList.remove('hidden');
+            report.classList.add('hidden');
+
+            placeholder.innerHTML = `
+                <div class="flex flex-col items-center justify-center space-y-4 py-8">
+                    <div class="relative w-16 h-16">
+                        <div class="absolute inset-0 rounded-full border-4 border-emerald-50 bg-emerald-50 animate-pulse"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-emerald-700 border-t-transparent animate-spin"></div>
+                    </div>
+                    <p class="font-bold text-stone-800 text-sm">Evaluating against Te Mātaiaho sequences...</p>
+                    <p class="text-[11px] text-stone-500 max-w-xs leading-relaxed text-center">
+                        Scribe is assessing morphology, syntax diversity, cohesive paragraphs, and register appropriateness for your NZC Phase.
+                    </p>
+                </div>
+            `;
+
+            const currentGenre = document.getElementById('writing-genre').value;
+            const currentTone = document.getElementById('writing-tone').value;
+            const coachStrategy = document.getElementById('coach-pedagogy').value;
+
+            const systemPrompt = `You are "Scribe", an elite, bilingual kaiako writing mentor specializing in the refreshed New Zealand Curriculum (NZC / Te Mātaiaho).
+Your ākonga is at the NZC English Learning Area progression: ${studentProfile}.
+You must evaluate their submitted work against official MoE standards using the progress descriptors: "Emerging", "Developing", "Consolidating", "Proficient", "Exceeding".
+
+Your output MUST conform exactly to the required JSON schema structure. Strictly output the raw JSON block without markdown delimiters.`;
+
+            const userQuery = `Evaluate this student draft:
+Genre Frame: ${currentGenre}
+Register/Tone: ${currentTone}
+Ako Methodology: ${coachStrategy}
+
+Student Draft Text:
+"""
+${draftText}
+"""
+
+Instructions:
+1. Provide a Progress Descriptor (Emerging, Developing, Consolidating, Proficient, Exceeding) for each of the four NZC English Progressions:
+   - Syntax & Sentence Variety (Mātau Reo)
+   - Vocabulary & Morphology (Hanga Kupu)
+   - Text Structure & Paragraphs (Tāhuhu o te Text)
+   - Audience & Purpose (Mahi tahi)
+2. Provide a short, constructive one-sentence explanation for each level assignment.
+3. Provide 2 targeted points of praise ('praisePoints') containing positive reinforcement, respecting the student's bicultural context.
+4. Provide 2-3 actionable polishes ('polishes') that highlight an original quote, show a suggested Kiwi/appropriate standard rewrite, and offer an explicit explanation of the language mechanic (such as compounding conjunctions, passive vs active, or sensory hooks).
+5. Provide 3 direct learning sequence next steps ('nextSteps') to help them advance along the NZC English roadmap.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            syntaxLevel: { type: "STRING", description: "Emerging, Developing, Consolidating, Proficient, or Exceeding" },
+                            syntaxExplanation: { type: "STRING", description: "Why they placed in this syntax level" },
+                            
+                            vocabularyLevel: { type: "STRING", description: "Emerging, Developing, Consolidating, Proficient, or Exceeding" },
+                            vocabularyExplanation: { type: "STRING", description: "Why they placed in this vocabulary level" },
+                            
+                            structureLevel: { type: "STRING", description: "Emerging, Developing, Consolidating, Proficient, or Exceeding" },
+                            structureExplanation: { type: "STRING", description: "Why they placed in this structure level" },
+                            
+                            audienceLevel: { type: "STRING", description: "Emerging, Developing, Consolidating, Proficient, or Exceeding" },
+                            audienceExplanation: { type: "STRING", description: "Why they placed in this audience level" },
+                            
+                            praisePoints: {
+                                type: "ARRAY",
+                                description: "Two high-quality praises reflecting Te Mātaiaho values.",
+                                items: { type: "STRING" }
+                            },
+                            polishes: {
+                                type: "ARRAY",
+                                description: "Editorial interventions to polish the text.",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        issueName: { type: "STRING", description: "Specific topic area (e.g., Passive Voice, Compound Syntax, Vocabulary Range)" },
+                                        originalQuote: { type: "STRING", description: "The original student sentence" },
+                                        suggestedRevision: { type: "STRING", description: "The polished recommended rewrite" },
+                                        explanation: { type: "STRING", description: "The explicit grammatical or rhetorical reasoning" }
+                                    },
+                                    required: ["issueName", "originalQuote", "suggestedRevision", "explanation"]
+                                }
+                            },
+                            nextSteps: {
+                                type: "ARRAY",
+                                description: "Three progressive milestones mapping to standard English Learning Area progress indicators.",
+                                items: { type: "STRING" }
+                            }
+                        },
+                        required: ["syntaxLevel", "syntaxExplanation", "vocabularyLevel", "vocabularyExplanation", "structureLevel", "structureExplanation", "audienceLevel", "audienceExplanation", "praisePoints", "polishes", "nextSteps"]
+                    }
+                }
+            };
+
+            try {
+                const response = await callGemini(payload);
+                const rawJsonText = response.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if(!rawJsonText) {
+                    throw new Error("Empty kaiako response received from server.");
+                }
+
+                const reportData = JSON.parse(rawJsonText);
+                renderAnalysisReport(reportData);
+                showToast("Aromatawai analysis and progress indicators loaded!", "🏆");
+
+            } catch(e) {
+                console.error("Critique NZC analysis failed to parse", e);
+                placeholder.innerHTML = `
+                    <div class="py-8 text-center">
+                        <div class="text-rose-500 mb-2 text-2xl">⚠️</div>
+                        <h4 class="font-bold text-stone-800 text-sm">Critique Interrupted</h4>
+                        <p class="text-xs text-stone-500 max-w-xs mx-auto mt-1">
+                            We were unable to compile the MoE progress markers. Ensure you have a substantial paragraph in your draft to allow for proper progression mapping.
+                        </p>
+                        <button onclick="triggerCritique()" class="mt-4 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                            Retry Aromatawai
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderAnalysisReport(data) {
+            document.getElementById('analysis-placeholder').classList.add('hidden');
+            const reportEl = document.getElementById('analysis-report');
+            reportEl.classList.remove('hidden');
+
+            // Apply NZC Descriptors & Progress Bars
+            applyLevelDescriptor('syntax', data.syntaxLevel, data.syntaxExplanation);
+            applyLevelDescriptor('vocabulary', data.vocabularyLevel, data.vocabularyExplanation);
+            applyLevelDescriptor('structure', data.structureLevel, data.structureExplanation);
+            applyLevelDescriptor('audience', data.audienceLevel, data.audienceExplanation);
+
+            // Praise Render
+            const praiseContainer = document.getElementById('praise-list');
+            praiseContainer.innerHTML = '';
+            data.praisePoints.forEach(praise => {
+                const li = document.createElement('li');
+                li.innerHTML = praise;
+                praiseContainer.appendChild(li);
+            });
+
+            // Polishes Render
+            const polishContainer = document.getElementById('polish-list');
+            polishContainer.innerHTML = '';
+            if(data.polishes && data.polishes.length > 0) {
+                data.polishes.forEach((item, index) => {
+                    const block = document.createElement('div');
+                    block.className = "border-b border-stone-200 pb-3 last:border-0 last:pb-0";
+                    block.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="bg-amber-100 text-amber-900 font-bold text-[9px] px-2 py-0.5 rounded uppercase tracking-wide">${item.issueName}</span>
+                        </div>
+                        <div class="mt-2 space-y-1">
+                            <div class="text-[11px] text-stone-500 line-through pl-2 border-l-2 border-stone-300 italic">
+                                "${item.originalQuote}"
+                            </div>
+                            <div class="text-xs text-stone-800 font-semibold pl-2 border-l-2 border-emerald-600 flex items-center justify-between gap-1">
+                                <span>👉 "${item.suggestedRevision}"</span>
+                                <button onclick="applySuggestedRevision(${index})" id="rev-btn-${index}" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] px-2 py-1 rounded shadow-sm transition-all duration-150 flex-shrink-0">
+                                    Replace In Text
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-stone-600 mt-1.5 bg-white/60 p-2 rounded border border-stone-200">
+                            <strong>Kaiako advice:</strong> ${item.explanation}
+                        </p>
+                    `;
+                    polishContainer.appendChild(block);
+                    block.dataset.original = item.originalQuote;
+                    block.dataset.replacement = item.suggestedRevision;
+                });
+            } else {
+                polishContainer.innerHTML = `<p class="text-xs text-emerald-900 italic">Excellent! Scribe found no critical syntactical or mechanical revisions for this curriculum phase.</p>`;
+            }
+
+            // Next Actions Render
+            const nextStepsContainer = document.getElementById('next-actions');
+            nextStepsContainer.innerHTML = '';
+            data.nextSteps.forEach(step => {
+                const li = document.createElement('li');
+                li.innerText = step;
+                nextStepsContainer.appendChild(li);
+            });
+        }
+
+        function applyLevelDescriptor(key, level, explanation) {
+            const scoreLabel = document.getElementById(`score-${key}`);
+            const progressBar = document.getElementById(`bar-${key}`);
+            const descLabel = document.getElementById(`exp-${key}`);
+
+            // Ensure we fallback safely to Consolidating if the model fails to return standard key
+            const matchedLevel = moeDescriptorPercentages[level] ? level : "Consolidating";
+            const percent = moeDescriptorPercentages[matchedLevel];
+
+            scoreLabel.innerText = matchedLevel;
+            progressBar.style.width = `${percent}%`;
+            descLabel.innerText = explanation;
+
+            // Highlight color based on levels
+            if(matchedLevel === "Emerging" || matchedLevel === "Developing") {
+                scoreLabel.className = "text-rose-800 font-bold bg-rose-50 px-2 py-0.5 rounded text-xs";
+                progressBar.className = "h-full bg-rose-500 transition-all duration-500";
+            } else if(matchedLevel === "Consolidating") {
+                scoreLabel.className = "text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded text-xs";
+                progressBar.className = "h-full bg-amber-500 transition-all duration-500";
+            } else {
+                scoreLabel.className = "text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded text-xs";
+                progressBar.className = "h-full bg-emerald-600 transition-all duration-500";
+            }
+        }
+
+        function applySuggestedRevision(index) {
+            const block = document.querySelectorAll('#polish-list > div')[index];
+            if(!block) return;
+
+            const originalText = block.dataset.original;
+            const replacementText = block.dataset.replacement;
+
+            const draftArea = document.getElementById('draft-textarea');
+            let draft = draftArea.value;
+
+            if(draft.includes(originalText)) {
+                draft = draft.replace(originalText, replacementText);
+                draftArea.value = draft;
+                updateMetrics();
+                
+                const btn = document.getElementById(`rev-btn-${index}`);
+                btn.innerText = "Merged ✓";
+                btn.className = "bg-emerald-600 text-white text-[10px] px-2 py-1 rounded shadow-sm cursor-default";
+                btn.disabled = true;
+
+                showToast("Revision safely merged into your active Tuhituhi workspace!", "✏️");
+            } else {
+                showToast("Original text segment not found. Did you already modify this sentence?", "⚠️");
+            }
+        }
+    </script>
+</body>
+</html>
